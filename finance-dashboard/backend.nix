@@ -18,9 +18,18 @@ in
       CORS_ORIGIN = cfg.corsOrigin;
     };
     ports = [ "127.0.0.1:${toString cfg.port}:8000" ];
+    extraOptions = [
+      # Reachable as finance-backend from the new frontend's server
+      "--network=finance"
+    ];
 
     labels = {
       "io.containers.autoupdate" = "registry";
     };
+  };
+
+  systemd.services.podman-finance-backend = {
+    after = [ "podman-network-finance.service" ];
+    requires = [ "podman-network-finance.service" ];
   };
 }
