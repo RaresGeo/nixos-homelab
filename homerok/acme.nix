@@ -17,7 +17,7 @@ in
     # Ask deSEC directly and just wait instead of checking. The *.t CNAME
     # means lego may put the TXT on the apex; Let's Encrypt follows the same
     # CNAME, so validation still finds it.
-    extraLegoFlags = [ "--dns.resolvers" "ns1.desec.io:53" "--dns.propagation-wait" "300s" ];
+    extraLegoFlags = [ "--dns.resolvers" "ns1.desec.io:53" "--dns.propagation.wait" "300s" ];
   };
 
   # The *.t wildcard CNAME also matches _acme-challenge.t, so lego would
