@@ -11,6 +11,7 @@ in
     ./nginx.nix
     ./tailscale.nix
     ./wake-on-lan.nix
+    ./wifi.nix
   ];
 
   options.services.homelab = {

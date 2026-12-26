@@ -4,6 +4,7 @@ let
   domain = config.services.homelab.domain;
   cfg = config.services.immich;
   libraryDir = "${cfg.mediaLocation}/library";
+  gpu = "renderD128";
   ownedDir = {
     inherit (cfg) user group;
     mode = "0750";
@@ -21,6 +22,12 @@ in
     # Immich as external libraries
     group = "users";
 
+    # The Intel GPU; "auto" would pick the AMD one
+    accelerationDevices = [ "/dev/dri/${gpu}" ];
+
+    # Give memory back after each batch instead of keeping it for the next one
+    machine-learning.environment.MACHINE_LEARNING_MODEL_ARENA = "false";
+
     # Setting this makes the system settings read-only in the web interface
     settings = {
       server.externalDomain = "https://immich.${domain}";
@@ -31,6 +38,20 @@ in
         enabled = true;
         template = "{{y}}/{{y}}-{{MM}}-{{dd}}/{{filename}}";
       };
+
+      ffmpeg = {
+        accel = "vaapi";
+        preferredHwDevice = gpu;
+      };
+
+      # One at a time per queue: the server only has 8 GB of RAM
+      job = lib.genAttrs [
+        "thumbnailGeneration"
+        "videoConversion"
+        "faceDetection"
+        "smartSearch"
+        "ocr"
+      ] (_: { concurrency = 1; });
     };
   };
 
@@ -39,7 +60,12 @@ in
   systemd.services.immich-server.serviceConfig = {
     UMask = lib.mkForce "0027";
     StateDirectoryMode = "0750";
+    MemoryMax = "2560M";
   };
+
+  # With no swap, running out of memory freezes the whole server. Past these
+  # limits only the service itself is killed, and systemd restarts it.
+  systemd.services.immich-machine-learning.serviceConfig.MemoryMax = "2G";
   systemd.tmpfiles.settings.immich = {
     "${cfg.mediaLocation}" = lib.mkForce { d = ownedDir; };
     # Has to exist before copyparty binds it
