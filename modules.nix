@@ -10,6 +10,8 @@
 
     ./homerok
 
+    ./immich
+
     ./media
 
     ./networking
