@@ -12,7 +12,7 @@ in
       domain = cfg.domain;
       extraDomainNames = [ "*.${cfg.domain}" ];
       dnsProvider = "desec";
-      credentialsFile = cfg.desecTokenFile;
+      environmentFile = cfg.desecTokenFile;
       group = "nginx";
     };
   };

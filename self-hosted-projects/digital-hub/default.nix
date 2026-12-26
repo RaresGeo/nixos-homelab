@@ -37,7 +37,7 @@ in
 
     postgresImage = lib.mkOption {
       type = lib.types.str;
-      default = "docker.io/library/postgres:16.1-alpine";
+      default = "docker.io/library/postgres:16.16-alpine";
       description = "postgres image";
     };
 

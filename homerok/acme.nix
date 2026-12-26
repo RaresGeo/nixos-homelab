@@ -10,7 +10,7 @@ in
   security.acme.certs."${cfg.host}" = {
     domain = "*.${cfg.host}";
     dnsProvider = "desec";
-    credentialsFile = homelab.desecTokenFile;
+    environmentFile = homelab.desecTokenFile;
     group = "nginx";
     # deSEC's secondaries can lag well behind lego's propagation check, which
     # then times out ("ns2.desec.org did not return the expected TXT record").
